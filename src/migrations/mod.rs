@@ -154,7 +154,8 @@ async fn migrate_db(transaction: AppTransaction, migrations: &[Migration<'static
         info!("Database migrating to {} ...", migration.target);
         match migration.content {
             MigrationContent::Sql(script) => {
-                transaction.borrow().await.execute(script).await?;
+                let script = String::from_utf8_lossy(script);
+                transaction.borrow().await.execute(script.as_ref()).await?;
             }
         }
         set_schema_metadata(&mut *transaction.borrow().await, SCHEMA_METADATA_VERSION, migration.target).await?;

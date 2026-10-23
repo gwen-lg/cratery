@@ -75,6 +75,9 @@ sqlx = { version = "0.9", default-features = false, features = [
 ] }
 tokio-tungstenite = "0.30"
 
+[profile.release]
+lto = "thin"
+
 [lints.rust]
 unsafe_code = "forbid"
 unused_imports = "warn"

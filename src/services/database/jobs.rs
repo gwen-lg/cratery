@@ -6,8 +6,8 @@
 //! API related to jobs
 
 use axum::http::StatusCode;
-use chrono::Local;
 use thiserror::Error;
+use time::OffsetDateTime;
 
 use super::Database;
 use super::users::UserError;
@@ -226,7 +226,7 @@ impl Database {
         let capabilities = spec.capabilities.join(",");
         let trigger_event = trigger.value();
         let trigger_user = trigger.by().map(|u| u.id);
-        let now = Local::now().naive_local();
+        let now = OffsetDateTime::now_local().unwrap();
         let state_value = DocGenJobState::Queued.value();
         let job_id = sqlx::query!(
             "INSERT INTO DocGenJob (
@@ -320,7 +320,7 @@ impl Database {
 
     /// Updates an existing job
     pub async fn update_docgen_job(&self, job_id: i64, state: DocGenJobState) -> Result<(), sqlx::Error> {
-        let now = Local::now().naive_local();
+        let now = OffsetDateTime::now_local().unwrap();
         let state_value = state.value();
         if state == DocGenJobState::Working {
             sqlx::query!(

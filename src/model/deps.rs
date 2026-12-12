@@ -4,10 +4,10 @@
 
 //! Data types around dependency analysis
 
-use chrono::NaiveDateTime;
 use log::error;
 use semver::{Version, VersionReq};
 use serde_derive::{Deserialize, Serialize};
+use time::OffsetDateTime;
 
 use super::CrateVersion;
 use super::cargo::{DependencyKind, IndexCrateDependency, IndexCrateMetadata};
@@ -57,7 +57,7 @@ pub struct DepsAnalysisState {
     pub deps_has_outdated: bool,
     /// When this crate version was last checked
     #[serde(rename = "depsLastCheck")]
-    pub deps_last_check: NaiveDateTime,
+    pub deps_last_check: OffsetDateTime,
     /// The targets associated with the crate
     pub targets: Vec<String>,
 }

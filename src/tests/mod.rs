@@ -7,7 +7,7 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use chrono::Local;
+use time::OffsetDateTime;
 use tokio::runtime::Builder;
 
 use crate::application::{Application, LaunchError};
@@ -96,7 +96,7 @@ pub async fn setup_create_token(
             .bind(uid)
             .bind(token_name)
             .bind(token_secret)
-            .bind(Local::now().naive_local())
+            .bind(OffsetDateTime::now_local().unwrap())
             .bind(can_write)
             .bind(can_admin)
             .execute(&mut *app.database.transaction.borrow().await).await

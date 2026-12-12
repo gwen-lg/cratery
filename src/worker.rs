@@ -10,10 +10,10 @@ use std::time::Duration;
 use axum::http::uri::InvalidUri;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use chrono::Local;
 use futures::{FutureExt, Sink, SinkExt, StreamExt, select};
 use log::{error, info, warn};
 use thiserror::Error;
+use time::OffsetDateTime;
 use tokio::net::TcpStream;
 use tokio::sync::Mutex;
 use tokio::time::MissedTickBehavior;
@@ -219,7 +219,7 @@ where
     let service_storage = StandardServiceProvider::get_storage(config);
     match crate::services::docs::generate_doc_for_job(config, service_storage, &job).await {
         Ok((state, log)) => {
-            let now = Local::now().naive_local();
+            let now = OffsetDateTime::now_local().unwrap();
             sender
                 .lock()
                 .await
@@ -235,7 +235,7 @@ where
                 .await?;
         }
         Err(error) => {
-            let now = Local::now().naive_local();
+            let now = OffsetDateTime::now_local().unwrap();
             sender
                 .lock()
                 .await

@@ -8,9 +8,9 @@ use std::env::temp_dir;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use chrono::NaiveDateTime;
 use futures::future::BoxFuture;
 use semver::Version;
+use time::OffsetDateTime;
 use tokio::sync::mpsc::Sender;
 
 use crate::model::cargo::{CrateMetadata, IndexCrateMetadata};
@@ -152,10 +152,10 @@ impl DocsGenerator for MockService {
                 use_native: false,
                 capabilities: Vec::new(),
                 state: DocGenJobState::Queued,
-                queued_on: NaiveDateTime::default(),
-                started_on: NaiveDateTime::default(),
-                finished_on: NaiveDateTime::default(),
-                last_update: NaiveDateTime::default(),
+                queued_on: OffsetDateTime::UNIX_EPOCH,
+                started_on: OffsetDateTime::UNIX_EPOCH,
+                finished_on: OffsetDateTime::UNIX_EPOCH,
+                last_update: OffsetDateTime::UNIX_EPOCH,
                 trigger: trigger.clone(),
             })
         })

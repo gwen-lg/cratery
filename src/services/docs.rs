@@ -10,11 +10,11 @@ use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::Local;
 use flate2::bufread::GzDecoder;
 use futures::future::BoxFuture;
 use log::{error, info};
 use tar::Archive;
+use time::OffsetDateTime;
 use tokio::process::Command;
 use tokio::sync::Mutex;
 use tokio::sync::mpsc::Sender;
@@ -174,7 +174,7 @@ impl DocsGeneratorImpl {
         .await?;
 
         // send updates
-        let now = Local::now().naive_local();
+        let now = OffsetDateTime::now_local().unwrap();
         self.send_event(DocGenEvent::Update(DocGenJobUpdate {
             job_id: job.id,
             state,

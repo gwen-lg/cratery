@@ -8,8 +8,8 @@
 use std::future::Future;
 
 use axum::http::StatusCode;
-use chrono::Local;
 use thiserror::Error;
+use time::OffsetDateTime;
 
 use super::Database;
 use crate::application::AuthenticationError;
@@ -471,7 +471,7 @@ impl Database {
     ) -> Result<RegistryUserTokenWithSecret, sqlx::Error> {
         let token_secret = generate_token(64);
         let token_hash = hash_token(&token_secret);
-        let now = Local::now().naive_local();
+        let now = OffsetDateTime::now_local().unwrap();
         let id = sqlx::query!(
             "INSERT INTO RegistryUserToken (user, name, token, lastUsed, canWrite, canAdmin) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
             uid,
@@ -552,7 +552,7 @@ impl Database {
         .await?;
         for row in rows {
             if check_hash(token_secret, &row.token).is_ok() {
-                let now = Local::now().naive_local();
+                let now = OffsetDateTime::now_local().unwrap();
                 on_usage(TokenUsage {
                     kind: TokenKind::User,
                     token_id: row.id,
@@ -588,7 +588,7 @@ impl Database {
             .await?;
         let Some(row) = row else { return Ok(None) };
         if check_hash(token_secret, &row.token).is_ok() {
-            let now = Local::now().naive_local();
+            let now = OffsetDateTime::now_local().unwrap();
             on_usage(TokenUsage {
                 kind: TokenKind::Registry,
                 token_id: row.id,

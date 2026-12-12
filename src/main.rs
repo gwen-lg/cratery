@@ -17,6 +17,9 @@ use cookie::Key;
 use futures::io;
 use log::{SetLoggerError, debug, info};
 use thiserror::Error;
+use time::error::InvalidFormatDescription;
+use time::macros::format_description;
+use time::{OffsetDateTime, format_description};
 
 use crate::application::Application;
 use crate::routes::AxumState;
@@ -179,11 +182,20 @@ async fn main_serve_app(application: Arc<Application>, cookie_key: Key) -> Resul
 enum SetupLogError {
     #[error("failed to setup logger")]
     SetLogger(#[source] SetLoggerError),
+
+    #[error("invalid log date time format")]
+    InvalidLogDateTimeFormat(#[source] InvalidFormatDescription),
 }
 
 fn setup_log() -> Result<(), SetupLogError> {
-    let log_date_time_format =
-        std::env::var("REGISTRY_LOG_DATE_TIME_FORMAT").unwrap_or_else(|_| String::from("[%Y-%m-%d %H:%M:%S]"));
+    let log_date_time_format = std::env::var("REGISTRY_LOG_DATE_TIME_FORMAT")
+        .ok()
+        .map(|format| format_description::parse_owned::<3>(&format).map_err(SetupLogError::InvalidLogDateTimeFormat))
+        .transpose()?
+        .unwrap_or(format_description!(
+            version = 3,
+            "[year]-[month]-[day] [hour]:[minute]:[second]"
+        ));
 
     let log_level = std::env::var("REGISTRY_LOG_LEVEL").map_or(log::LevelFilter::Info, |v| {
         log::LevelFilter::from_str(&v).expect("invalid REGISTRY_LOG_LEVEL")
@@ -195,12 +207,8 @@ fn setup_log() -> Result<(), SetupLogError> {
             target.starts_with("cratery") || target.starts_with("cenotelie")
         })
         .format(move |out, message, record| {
-            out.finish(format_args!(
-                "{}\t{}\t{}",
-                chrono::Local::now().format(&log_date_time_format),
-                record.level(),
-                message
-            ));
+            let now = OffsetDateTime::now_local().unwrap().format(&log_date_time_format).unwrap();
+            out.finish(format_args!("{}\t{}\t{}", now, record.level(), message));
         })
         .level(log_level)
         .chain(std::io::stdout())

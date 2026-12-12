@@ -5,9 +5,9 @@
 //! Data types for global statistics
 
 use byteorder::ByteOrder;
-use chrono::{Datelike, Days, Local, NaiveDate};
 use semver::Version;
 use serde_derive::{Deserialize, Serialize};
+use time::{Date, OffsetDateTime, SignedDuration};
 
 use super::CrateVersion;
 
@@ -52,7 +52,7 @@ pub struct DownloadStatsForVersion {
 #[derive(Debug, Clone, Serialize)]
 pub struct DownloadStats {
     /// The days in the data series
-    pub days: Vec<NaiveDate>,
+    pub days: Vec<Date>,
     /// The stats for each version
     pub versions: Vec<DownloadStatsForVersion>,
 }
@@ -60,13 +60,13 @@ pub struct DownloadStats {
 impl Default for DownloadStats {
     /// Creates stats with initialized dates
     fn default() -> Self {
-        let today = Local::now().naive_local().date();
-        let first = today.checked_sub_days(Days::new(SERIES_LENGTH as u64 - 1)).unwrap();
+        let today = OffsetDateTime::now_local().unwrap().date();
+        let first = today.checked_sub(SignedDuration::days(SERIES_LENGTH as i64 - 1)).unwrap();
         let mut days = Vec::with_capacity(SERIES_LENGTH);
         let mut current = first;
         for _ in 0..SERIES_LENGTH {
             days.push(current);
-            current = current.succ_opt().unwrap();
+            current = current.next_day().unwrap();
         }
 
         Self {
@@ -82,8 +82,8 @@ impl DownloadStats {
         let mut counts = vec![0; SERIES_LENGTH];
         let mut total = 0;
         if let Some(data) = data {
-            let today = Local::now().naive_local().date();
-            let mut index = ((today.ordinal0() + 1) as usize % SERIES_LENGTH) * size_of::<u32>();
+            let today = OffsetDateTime::now_local().unwrap().date();
+            let mut index = (today.ordinal() as usize % SERIES_LENGTH) * size_of::<u32>();
             for count in &mut counts {
                 let v = byteorder::NativeEndian::read_u32(&data[index..]);
                 total += v;

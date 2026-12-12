@@ -30,7 +30,7 @@ services:
     environment:
       RUST_BACKTRACE: 1
       # REGISTRY_LOG_LEVEL: INFO
-      # REGISTRY_LOG_DATE_TIME_FORMAT: "[%Y-%m-%d %H:%M:%S]"
+      # REGISTRY_LOG_DATE_TIME_FORMAT: "[year]-[month]-[day] [hour]:[minute]:[second]"
       # REGISTRY_WEB_LISTENON_IP: "0.0.0.0"
       # REGISTRY_WEB_LISTENON_PORT: 80
       REGISTRY_WEB_COOKIE_SECRET: this is the secret key for my yummy cookies, this is the secret key for my yummy cookies
@@ -75,7 +75,8 @@ services:
       # REGISTRY_SELF_LOCAL_NAME: localhost
       # REGISTRY_NODE_ROLE: standalone
 ```
-
+### Log date-time format you can take a look at time documentation :
+[Format description](https://time-rs.github.io/book/api/format-description.html) the version used is V3
 
 ## Features
 

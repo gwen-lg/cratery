@@ -4,8 +4,8 @@
 
 //! Data types for crate information and description, in addition to Cargo types
 
-use chrono::NaiveDateTime;
 use serde_derive::{Deserialize, Serialize};
+use time::OffsetDateTime;
 
 use super::cargo::{CrateMetadata, IndexCrateMetadata, RegistryUser};
 
@@ -44,7 +44,7 @@ pub struct CrateInfoVersion {
     /// The data from the index
     pub index: IndexCrateMetadata,
     /// The upload date time
-    pub upload: NaiveDateTime,
+    pub upload: OffsetDateTime,
     /// The user that uploaded the version
     #[serde(rename = "uploadedBy")]
     pub uploaded_by: RegistryUser,
@@ -53,7 +53,7 @@ pub struct CrateInfoVersion {
     pub download_count: i64,
     /// Gets the last time this crate version had its dependencies automatically checked
     #[serde(rename = "depsLastCheck")]
-    pub deps_last_check: NaiveDateTime,
+    pub deps_last_check: OffsetDateTime,
     /// Flag whether this crate has outdated dependencies
     #[serde(rename = "depsHasOutdated")]
     pub deps_has_outdated: bool,

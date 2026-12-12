@@ -6,7 +6,6 @@
 //! API related to jobs
 
 use axum::http::StatusCode;
-use chrono::Local;
 use thiserror::Error;
 
 use super::Database;
@@ -14,6 +13,7 @@ use super::users::UserError;
 use crate::model::docs::{DocGenJob, DocGenJobSpec, DocGenJobState, DocGenTrigger};
 use crate::utils::apierror::AsStatusCode;
 use crate::utils::comma_sep_to_vec;
+use crate::utils::time::datetime_now;
 
 #[derive(Debug, Error)]
 #[error("request docgen job for {spec_package}-{spec_version}-{spec_target} with state {state}")]
@@ -226,7 +226,7 @@ impl Database {
         let capabilities = spec.capabilities.join(",");
         let trigger_event = trigger.value();
         let trigger_user = trigger.by().map(|u| u.id);
-        let now = Local::now().naive_local();
+        let now = datetime_now();
         let state_value = DocGenJobState::Queued.value();
         let job_id = sqlx::query!(
             "INSERT INTO DocGenJob (
@@ -320,7 +320,7 @@ impl Database {
 
     /// Updates an existing job
     pub async fn update_docgen_job(&self, job_id: i64, state: DocGenJobState) -> Result<(), sqlx::Error> {
-        let now = Local::now().naive_local();
+        let now = datetime_now();
         let state_value = state.value();
         if state == DocGenJobState::Working {
             sqlx::query!(

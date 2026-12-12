@@ -4,8 +4,8 @@
 
 //! Objects related to authentication
 
-use chrono::NaiveDateTime;
 use serde_derive::{Deserialize, Serialize};
+use time::OffsetDateTime;
 
 use crate::application::AuthenticationError;
 
@@ -113,7 +113,7 @@ pub struct RegistryUserToken {
     pub name: String,
     /// The last time the token was used
     #[serde(rename = "lastUsed")]
-    pub last_used: NaiveDateTime,
+    pub last_used: OffsetDateTime,
     /// Whether a crate can be uploaded using this token
     #[serde(rename = "canWrite")]
     pub can_write: bool,
@@ -133,7 +133,7 @@ pub struct RegistryUserTokenWithSecret {
     pub secret: String,
     /// The last time the token was used
     #[serde(rename = "lastUsed")]
-    pub last_used: NaiveDateTime,
+    pub last_used: OffsetDateTime,
     /// Whether a crate can be uploaded using this token
     #[serde(rename = "canWrite")]
     pub can_write: bool,
@@ -184,5 +184,5 @@ pub struct TokenUsage {
     /// The unique identifier for the token
     pub token_id: i64,
     /// The timestamp when the token was used
-    pub timestamp: NaiveDateTime,
+    pub timestamp: OffsetDateTime,
 }

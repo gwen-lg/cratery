@@ -7,7 +7,6 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use chrono::Local;
 use tokio::runtime::Builder;
 
 use crate::application::{Application, LaunchError};
@@ -15,6 +14,7 @@ use crate::model::auth::ROLE_ADMIN;
 use crate::services::ServiceProvider;
 use crate::utils::apierror::{ApiError, AsStatusCode};
 use crate::utils::axum::auth::{AuthData, Token};
+use crate::utils::time::datetime_now;
 use crate::utils::token::{generate_token, hash_token};
 
 pub mod mocks;
@@ -96,7 +96,7 @@ pub async fn setup_create_token(
             .bind(uid)
             .bind(token_name)
             .bind(token_secret)
-            .bind(Local::now().naive_local())
+            .bind(datetime_now())
             .bind(can_write)
             .bind(can_admin)
             .execute(&mut *app.database.transaction.borrow().await).await

@@ -4,8 +4,8 @@
 
 //! Data types around documentation generation
 
-use chrono::NaiveDateTime;
 use serde_derive::{Deserialize, Serialize};
+use time::OffsetDateTime;
 
 use super::cargo::RegistryUser;
 use super::worker::WorkerSelector;
@@ -133,16 +133,16 @@ pub struct DocGenJob {
     pub state: DocGenJobState,
     /// Timestamp when the job was queued
     #[serde(rename = "queuedOn")]
-    pub queued_on: NaiveDateTime,
+    pub queued_on: OffsetDateTime,
     /// Timestamp when the job started execution
     #[serde(rename = "startedOn")]
-    pub started_on: NaiveDateTime,
+    pub started_on: OffsetDateTime,
     /// Timestamp when the job terminated
     #[serde(rename = "finishedOn")]
-    pub finished_on: NaiveDateTime,
+    pub finished_on: OffsetDateTime,
     /// Timestamp the last time this job was touched
     #[serde(rename = "lastUpdate")]
-    pub last_update: NaiveDateTime,
+    pub last_update: OffsetDateTime,
     /// The event that triggered the job
     pub trigger: DocGenTrigger,
 }
@@ -171,7 +171,7 @@ pub struct DocGenJobUpdate {
     pub state: DocGenJobState,
     /// The update timestamp
     #[serde(rename = "lastUpdate")]
-    pub last_update: NaiveDateTime,
+    pub last_update: OffsetDateTime,
     /// The appended log, if any
     pub log: Option<String>,
 }

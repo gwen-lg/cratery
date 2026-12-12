@@ -6,12 +6,12 @@
 //! API related to administration of the registry itself
 
 use axum::http::StatusCode;
-use chrono::Local;
 use thiserror::Error;
 
 use super::Database;
 use crate::model::auth::{RegistryUserToken, RegistryUserTokenWithSecret};
 use crate::utils::apierror::AsStatusCode;
+use crate::utils::time::datetime_now;
 use crate::utils::token::{generate_token, hash_token};
 
 #[derive(Debug, Error)]
@@ -59,7 +59,7 @@ impl Database {
         }
         let token_secret = generate_token(64);
         let token_hash = hash_token(&token_secret);
-        let now = Local::now().naive_local();
+        let now = datetime_now();
         let id = sqlx::query!(
             "INSERT INTO RegistryGlobalToken (name, token, lastUsed) VALUES ($1, $2, $3) RETURNING id",
             name,

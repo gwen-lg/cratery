@@ -10,7 +10,6 @@ use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::Local;
 use flate2::bufread::GzDecoder;
 use futures::future::BoxFuture;
 use log::{error, info};
@@ -30,6 +29,7 @@ use crate::utils::FaillibleFuture;
 use crate::utils::apierror::{ApiError, error_backend_failure, error_invalid_request, specialize};
 use crate::utils::concurrent::n_at_a_time;
 use crate::utils::db::RwSqlitePool;
+use crate::utils::time::datetime_now;
 
 /// Service to generate documentation for a crate
 pub trait DocsGenerator {
@@ -174,7 +174,7 @@ impl DocsGeneratorImpl {
         .await?;
 
         // send updates
-        let now = Local::now().naive_local();
+        let now = datetime_now();
         self.send_event(DocGenEvent::Update(DocGenJobUpdate {
             job_id: job.id,
             state,

@@ -10,7 +10,6 @@ use std::time::Duration;
 use axum::http::uri::InvalidUri;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use chrono::Local;
 use futures::{FutureExt, Sink, SinkExt, StreamExt, select};
 use log::{error, info, warn};
 use thiserror::Error;
@@ -26,6 +25,7 @@ use crate::model::worker::{JobSpecification, JobUpdate, WorkerDescriptor};
 use crate::services::{ServiceProvider, StandardServiceProvider};
 use crate::utils::apierror::ApiError;
 use crate::utils::concurrent::{MaybeFutureExt, MaybeOrNever};
+use crate::utils::time::datetime_now;
 
 /// The interval between heartbeats, in milliseconds
 const HEARTBEAT_INTERVAL: u64 = 100;
@@ -219,7 +219,7 @@ where
     let service_storage = StandardServiceProvider::get_storage(config);
     match crate::services::docs::generate_doc_for_job(config, service_storage, &job).await {
         Ok((state, log)) => {
-            let now = Local::now().naive_local();
+            let now = datetime_now();
             sender
                 .lock()
                 .await
@@ -235,7 +235,7 @@ where
                 .await?;
         }
         Err(error) => {
-            let now = Local::now().naive_local();
+            let now = datetime_now();
             sender
                 .lock()
                 .await

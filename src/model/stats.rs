@@ -34,7 +34,7 @@ pub struct GlobalStats {
 }
 
 /// The length of a series, i.e. the maximum number of days in the series
-pub const SERIES_LENGTH: usize = 90;
+pub const SERIES_LENGTH: u16 = 90;
 
 /// The download counters for a specific version
 #[derive(Debug, Clone, Serialize)]
@@ -63,8 +63,8 @@ impl Default for DownloadStats {
     /// Creates stats with initialized dates
     fn default() -> Self {
         let today = datetime_now().date();
-        let first = today.checked_sub(SignedDuration::days(SERIES_LENGTH as i64 - 1)).unwrap();
-        let mut days = Vec::with_capacity(SERIES_LENGTH);
+        let first = today.checked_sub(SignedDuration::days(i64::from(SERIES_LENGTH) - 1)).unwrap();
+        let mut days = Vec::with_capacity(usize::from(SERIES_LENGTH));
         let mut current = first;
         for _ in 0..SERIES_LENGTH {
             days.push(current);
@@ -81,11 +81,11 @@ impl Default for DownloadStats {
 impl DownloadStats {
     /// Adds the data for a version
     pub fn add_version(&mut self, version: String, data: Option<&[u8]>) {
-        let mut counts = vec![0; SERIES_LENGTH];
+        let mut counts = vec![0; usize::from(SERIES_LENGTH)];
         let mut total = 0;
         if let Some(data) = data {
             let today = datetime_now().date();
-            let mut index = (today.ordinal() as usize % SERIES_LENGTH) * size_of::<u32>();
+            let mut index = usize::from(today.ordinal() % SERIES_LENGTH) * size_of::<u32>();
             for count in &mut counts {
                 let v = byteorder::NativeEndian::read_u32(&data[index..]);
                 total += v;
@@ -110,7 +110,7 @@ impl DownloadStats {
             self.versions[other].version = String::from("Others");
             for i in (other + 1)..self.versions.len() {
                 self.versions[other].total += self.versions[i].total;
-                for j in 0..SERIES_LENGTH {
+                for j in 0..usize::from(SERIES_LENGTH) {
                     self.versions[other].counts[j] += self.versions[i].counts[j];
                 }
             }

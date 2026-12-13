@@ -770,8 +770,10 @@ impl Database {
             package: package.to_string(),
             version: version.into(),
         })?;
-        let mut downloads = row.downloads.unwrap_or_else(|| vec![0; size_of::<u32>() * SERIES_LENGTH]);
-        let day_index = (datetime_now().ordinal() as usize % SERIES_LENGTH) * size_of::<u32>();
+        let mut downloads = row
+            .downloads
+            .unwrap_or_else(|| vec![0; size_of::<u32>() * usize::from(SERIES_LENGTH)]);
+        let day_index = usize::from(datetime_now().ordinal() % SERIES_LENGTH) * size_of::<u32>();
         let count = byteorder::NativeEndian::read_u32(&downloads[day_index..]);
         byteorder::NativeEndian::write_u32(&mut downloads[day_index..], count + 1);
 

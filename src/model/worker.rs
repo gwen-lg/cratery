@@ -444,6 +444,7 @@ impl WorkersManager {
     }
 
     /// Gets a worker for a selector
+    #[expect(clippy::unwrap_in_result)]
     pub fn get_worker_for(
         &self,
         selector: WorkerSelector,

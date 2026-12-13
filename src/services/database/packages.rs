@@ -9,8 +9,8 @@ use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
 use axum::http::StatusCode;
-use byteorder::ByteOrder;
-use futures::StreamExt;
+use byteorder::ByteOrder as _;
+use futures::StreamExt as _;
 use semver::Version;
 use smol_str::SmolStr;
 use thiserror::Error;

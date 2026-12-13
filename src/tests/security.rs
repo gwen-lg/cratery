@@ -34,6 +34,7 @@ async fn create_auth_user_ro(application: &Application) -> Result<AuthData, ApiE
 }
 
 #[test]
+#[expect(clippy::panic_in_result_fn)]
 fn test_basic_auth_admin_token() -> Result<(), ApiError> {
     async_test(|application, admin_auth| async move {
         let authentication = application.authenticate(&admin_auth).await?;
@@ -45,6 +46,7 @@ fn test_basic_auth_admin_token() -> Result<(), ApiError> {
 }
 
 #[test]
+#[expect(clippy::panic_in_result_fn)]
 fn test_inactive_no_auth() -> Result<(), ApiError> {
     async_test(|application, _admin_auth| async move {
         setup_create_user_inactive(&application, "user", "").await?;
@@ -63,6 +65,7 @@ fn test_inactive_no_auth() -> Result<(), ApiError> {
 }
 
 #[test]
+#[expect(clippy::panic_in_result_fn)]
 fn test_get_registry_information_needs_auth() -> Result<(), ApiError> {
     async_test(|application, admin_auth| async move {
         assert!(application.get_registry_information(&AuthData::default()).await.is_err());
@@ -79,6 +82,7 @@ fn test_get_registry_information_needs_auth() -> Result<(), ApiError> {
 }
 
 #[test]
+#[expect(clippy::panic_in_result_fn)]
 fn test_get_get_current_user() -> Result<(), ApiError> {
     async_test(|application, admin_auth| async move {
         assert!(application.get_current_user(&AuthData::default()).await.is_err());
@@ -110,6 +114,7 @@ fn test_get_get_current_user() -> Result<(), ApiError> {
 }
 
 #[test]
+#[expect(clippy::panic_in_result_fn)]
 fn test_get_users_admin_only() -> Result<(), ApiError> {
     async_test(|application, admin_auth| async move {
         assert!(application.get_users(&AuthData::default()).await.is_err());

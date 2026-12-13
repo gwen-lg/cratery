@@ -180,8 +180,8 @@ impl StorageConfig {
                 None
             }
         });
-        Ok(match storage_kind.as_str() {
-            "s3" | "S3" => Self::S3 {
+        match storage_kind.as_str() {
+            "s3" | "S3" => Ok(Self::S3 {
                 params: S3Params {
                     endpoint: get_var("REGISTRY_S3_URI")?,
                     region: get_var("REGISTRY_S3_REGION")?,
@@ -191,10 +191,10 @@ impl StorageConfig {
                 },
                 bucket: get_var("REGISTRY_S3_BUCKET")?,
                 retry_params,
-            },
-            "" | "fs" | "FS" | "filesystem" | "FileSystem" => Self::FileSystem { retry_params },
-            _ => panic!("invalid REGISTRY_STORAGE"),
-        })
+            }),
+            "" | "fs" | "FS" | "filesystem" | "FileSystem" => Ok(Self::FileSystem { retry_params }),
+            val => Err(ConfEnvError::InvalidRegistryStorage(val.to_owned())),
+        }
     }
 }
 

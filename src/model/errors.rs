@@ -8,8 +8,6 @@ use std::env::VarError;
 
 use thiserror::Error;
 
-use crate::utils::apierror::AsStatusCode;
-
 /// Error when an environment error is missing
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum ConfEnvError {
@@ -24,5 +22,7 @@ pub enum ConfEnvError {
 
     #[error("failed to extract `web domain` from REGISTRY_WEB_PUBLIC_URI env")]
     WebPublicUri,
+
+    #[error("invalid '{0}' for `REGISTRY_STORAGE` env")]
+    InvalidRegistryStorage(String),
 }
-impl AsStatusCode for ConfEnvError {}

@@ -91,6 +91,7 @@ suspicious = { level = "warn", priority = -1 }
 allow_attributes = "warn"
 collection_is_never_read = "warn"
 derive_partial_eq_without_eq = "warn"
+empty_structs_with_brackets = "warn"
 fallible_impl_from = "warn"
 future_not_send = "deny"
 infinite_loop = "warn"

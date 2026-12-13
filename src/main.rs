@@ -175,7 +175,13 @@ async fn main_serve_app(application: Arc<Application>, cookie_key: Key) -> Resul
     .map_err(ServeError::AxumServe)
 }
 
-fn setup_log() -> Result<(), SetLoggerError> {
+#[derive(Debug, Error)]
+enum SetupLogError {
+    #[error("failed to setup logger")]
+    SetLogger(#[source] SetLoggerError),
+}
+
+fn setup_log() -> Result<(), SetupLogError> {
     let log_date_time_format =
         std::env::var("REGISTRY_LOG_DATE_TIME_FORMAT").unwrap_or_else(|_| String::from("[%Y-%m-%d %H:%M:%S]"));
 
@@ -199,6 +205,7 @@ fn setup_log() -> Result<(), SetLoggerError> {
         .level(log_level)
         .chain(std::io::stdout())
         .apply()
+        .map_err(SetupLogError::SetLogger)
 }
 
 /// Main entry point

@@ -73,11 +73,11 @@ impl<'de> Deserialize<'de> for Base64 {
     where
         D: serde::Deserializer<'de>,
     {
-        deserializer.deserialize_string(Base64Visitor())
+        deserializer.deserialize_string(Base64Visitor)
     }
 }
 
-struct Base64Visitor();
+struct Base64Visitor;
 
 impl<'de> Visitor<'de> for Base64Visitor {
     type Value = Base64;

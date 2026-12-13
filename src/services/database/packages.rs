@@ -679,7 +679,7 @@ impl Database {
             })?;
             if semver.pre.is_empty() {
                 // not a pre-release
-                match cache.entry(name.clone()) {
+                match cache.entry(name) {
                     Entry::Vacant(entry) => {
                         entry.insert(Elem {
                             semver,

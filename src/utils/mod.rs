@@ -6,7 +6,6 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::time::{Duration, Instant};
 
 use apierror::ApiError;
 use futures::future::BoxFuture;
@@ -24,6 +23,7 @@ pub mod db;
 pub mod hashes;
 pub mod shared;
 pub mod sigterm;
+pub mod time;
 pub mod token;
 
 #[derive(Debug, Error)]
@@ -72,14 +72,6 @@ where
         v.push(item);
         true
     }
-}
-
-/// Builds an instant for stale data
-/// The value is 7 days before now
-#[must_use]
-pub fn stale_instant() -> Instant {
-    let now = Instant::now();
-    now.checked_sub(Duration::from_hours(24 * 7)).unwrap()
 }
 
 /// Execute a git command

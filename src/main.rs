@@ -18,13 +18,14 @@ use futures::io;
 use log::{SetLoggerError, debug, info};
 use thiserror::Error;
 use time::error::InvalidFormatDescription;
+use time::format_description;
 use time::macros::format_description;
-use time::{OffsetDateTime, format_description};
 
 use crate::application::Application;
 use crate::routes::AxumState;
 use crate::services::ServiceProvider;
 use crate::utils::sigterm::waiting_sigterm;
+use crate::utils::time::datetime_now;
 
 pub mod application;
 pub mod migrations;
@@ -207,7 +208,7 @@ fn setup_log() -> Result<(), SetupLogError> {
             target.starts_with("cratery") || target.starts_with("cenotelie")
         })
         .format(move |out, message, record| {
-            let now = OffsetDateTime::now_local().unwrap().format(&log_date_time_format).unwrap();
+            let now = datetime_now().format(&log_date_time_format).unwrap();
             out.finish(format_args!("{}\t{}\t{}", now, record.level(), message));
         })
         .level(log_level)

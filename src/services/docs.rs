@@ -14,7 +14,6 @@ use flate2::bufread::GzDecoder;
 use futures::future::BoxFuture;
 use log::{error, info};
 use tar::Archive;
-use time::OffsetDateTime;
 use tokio::process::Command;
 use tokio::sync::Mutex;
 use tokio::sync::mpsc::Sender;
@@ -30,6 +29,7 @@ use crate::utils::FaillibleFuture;
 use crate::utils::apierror::{ApiError, error_backend_failure, error_invalid_request, specialize};
 use crate::utils::concurrent::n_at_a_time;
 use crate::utils::db::RwSqlitePool;
+use crate::utils::time::datetime_now;
 
 /// Service to generate documentation for a crate
 pub trait DocsGenerator {
@@ -174,7 +174,7 @@ impl DocsGeneratorImpl {
         .await?;
 
         // send updates
-        let now = OffsetDateTime::now_local().unwrap();
+        let now = datetime_now();
         self.send_event(DocGenEvent::Update(DocGenJobUpdate {
             job_id: job.id,
             state,

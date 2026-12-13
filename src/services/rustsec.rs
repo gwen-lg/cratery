@@ -17,9 +17,10 @@ use tokio_stream::wrappers::ReadDirStream;
 
 use crate::model::config::Configuration;
 use crate::model::osv::{Advisory, SimpleAdvisory};
+use crate::utils::FaillibleFuture;
 use crate::utils::apierror::ApiError;
 use crate::utils::concurrent::n_at_a_time_stream;
-use crate::utils::{FaillibleFuture, stale_instant};
+use crate::utils::time::stale_instant;
 
 /// Service to use the [RustSec](https://github.com/rustsec) data about crates
 pub trait RustSecChecker {

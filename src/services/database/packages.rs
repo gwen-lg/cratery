@@ -29,6 +29,7 @@ use crate::model::packages::{CrateInfo, CrateInfoTarget, CrateInfoVersion, Crate
 use crate::model::stats::{DownloadStats, SERIES_LENGTH};
 use crate::utils::apierror::AsStatusCode;
 use crate::utils::comma_sep_to_vec;
+use crate::utils::time::datetime_now;
 
 #[derive(Debug, Error)]
 pub enum DepsError {
@@ -322,7 +323,7 @@ impl Database {
             .execute(&mut *self.transaction.borrow().await)
             .await?;
         }
-        let now = OffsetDateTime::now_local().unwrap();
+        let now = datetime_now();
         // create the version
         let description = package.metadata.description.as_ref().map_or("", String::as_str);
         sqlx::query!(
@@ -620,7 +621,7 @@ impl Database {
     /// Gets the packages that need to have their dependencies analyzed
     /// Those are the latest version of each crate
     pub async fn get_unanalyzed_crates(&self, deps_stale_analysis: i64) -> Result<Vec<DepsAnalysisJobSpec>, CratesError> {
-        let now = OffsetDateTime::now_local().unwrap();
+        let now = datetime_now();
         let from = now - Duration::minutes(deps_stale_analysis);
         let heads = self.get_crates_version_heads().await?;
         Ok(heads
@@ -726,7 +727,7 @@ impl Database {
         has_outdated: bool,
         has_cves: bool,
     ) -> Result<(bool, bool), DepsError> {
-        let now = OffsetDateTime::now_local().unwrap();
+        let now = datetime_now();
         let row = sqlx::query!(
             "SELECT depsHasOutdated AS deps_has_outdated, depsHasCVEs AS deps_has_cves
             FROM PackageVersion
@@ -772,7 +773,7 @@ impl Database {
         let mut downloads = row
             .downloads
             .unwrap_or_else(|| vec![0; size_of::<u32>() * usize::from(SERIES_LENGTH)]);
-        let day_index = usize::from(OffsetDateTime::now_local().unwrap().ordinal() % SERIES_LENGTH) * size_of::<u32>();
+        let day_index = usize::from(datetime_now().ordinal() % SERIES_LENGTH) * size_of::<u32>();
         let count = byteorder::NativeEndian::read_u32(&downloads[day_index..]);
         byteorder::NativeEndian::write_u32(&mut downloads[day_index..], count + 1);
 

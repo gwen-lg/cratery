@@ -7,7 +7,9 @@
 use byteorder::ByteOrder;
 use semver::Version;
 use serde_derive::{Deserialize, Serialize};
-use time::{Date, OffsetDateTime, SignedDuration};
+use time::{Date, SignedDuration};
+
+use crate::utils::time::datetime_now;
 
 use super::CrateVersion;
 
@@ -60,7 +62,7 @@ pub struct DownloadStats {
 impl Default for DownloadStats {
     /// Creates stats with initialized dates
     fn default() -> Self {
-        let today = OffsetDateTime::now_local().unwrap().date();
+        let today = datetime_now().date();
         let first = today.checked_sub(SignedDuration::days(i64::from(SERIES_LENGTH) - 1)).unwrap();
         let mut days = Vec::with_capacity(usize::from(SERIES_LENGTH));
         let mut current = first;
@@ -82,7 +84,7 @@ impl DownloadStats {
         let mut counts = vec![0; usize::from(SERIES_LENGTH)];
         let mut total = 0;
         if let Some(data) = data {
-            let today = OffsetDateTime::now_local().unwrap().date();
+            let today = datetime_now().date();
             let mut index = usize::from(today.ordinal() % SERIES_LENGTH) * size_of::<u32>();
             for count in &mut counts {
                 let v = byteorder::NativeEndian::read_u32(&data[index..]);

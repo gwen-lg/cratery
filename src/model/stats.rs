@@ -4,7 +4,7 @@
 
 //! Data types for global statistics
 
-use byteorder::ByteOrder;
+use byteorder::ByteOrder as _;
 use semver::Version;
 use serde_derive::{Deserialize, Serialize};
 use time::{Date, SignedDuration};

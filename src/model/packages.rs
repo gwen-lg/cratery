@@ -4,8 +4,9 @@
 
 //! Data types for crate information and description, in addition to Cargo types
 
+use serde::ser;
 use serde_derive::{Deserialize, Serialize};
-use time::OffsetDateTime;
+use time::{OffsetDateTime, macros::format_description};
 
 use super::cargo::{CrateMetadata, IndexCrateMetadata, RegistryUser};
 
@@ -44,6 +45,7 @@ pub struct CrateInfoVersion {
     /// The data from the index
     pub index: IndexCrateMetadata,
     /// The upload date time
+    #[serde(serialize_with = "date_time")]
     pub upload: OffsetDateTime,
     /// The user that uploaded the version
     #[serde(rename = "uploadedBy")]
@@ -75,4 +77,13 @@ pub struct CrateInfoVersionDocs {
     /// Whether documentation was generated for this target
     #[serde(rename = "isPresent")]
     pub is_present: bool,
+}
+
+fn date_time<S: serde::Serializer>(offset: &OffsetDateTime, serializer: S) -> Result<S::Ok, S::Error> {
+    let format = format_description!(version = 3, "[year]-[month]-[day] [hour]:[minute]:[second]");
+    let x = offset
+        .format(&format)
+        .map_err(|err| ser::Error::custom(format!("failed to format `OffsetDateTime` : {err}")))?;
+
+    serializer.serialize_str(&x)
 }

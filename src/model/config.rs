@@ -674,10 +674,9 @@ impl Configuration {
             log_level: get_var("REGISTRY_LOG_LEVEL").unwrap_or_else(|_| String::from("INFO")),
             log_datetime_format: get_var("REGISTRY_LOG_DATE_TIME_FORMAT")
                 .unwrap_or_else(|_| String::from("[%Y-%m-%d %H:%M:%S]")),
-            web_listenon_ip: get_var("REGISTRY_WEB_LISTENON_IP").map_or_else(
-                |_| IpAddr::V4(Ipv4Addr::UNSPECIFIED),
-                |s| IpAddr::from_str(&s).expect("invalid REGISTRY_WEB_LISTENON_IP"),
-            ),
+            web_listenon_ip: get_var("REGISTRY_WEB_LISTENON_IP").map_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED), |s| {
+                IpAddr::from_str(&s).expect("invalid REGISTRY_WEB_LISTENON_IP")
+            }),
             web_listenon_port: get_var("REGISTRY_WEB_LISTENON_PORT")
                 .map_or(80, |s| s.parse().expect("invalid REGISTRY_WEB_LISTENON_PORT")),
             web_domain,

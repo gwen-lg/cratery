@@ -134,10 +134,10 @@ async fn migrate_db(transaction: AppTransaction, migrations: &[Migration<'static
     let start_from = match current_version {
         Some(version) => {
             info!("Database schema version = {version}");
-            let version: VersionNumber = version.as_str().try_into()?;
+            let version: VersionNumber = version.as_str().parse()?;
             let mut result = 0;
             for (index, migration) in migrations.iter().enumerate().rev() {
-                let target: VersionNumber = migration.target.try_into()?;
+                let target: VersionNumber = migration.target.parse()?;
                 if version >= target {
                     result = index + 1;
                     break;

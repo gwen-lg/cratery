@@ -5,10 +5,9 @@
 //! API for interaction with the sqlite database
 
 use std::cmp::Ordering;
-use std::convert::TryFrom;
 use std::fmt::{Display, Formatter};
 use std::ops::{Deref, DerefMut};
-use std::str::FromStr as _;
+use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
 use log::error;
@@ -184,11 +183,11 @@ impl std::error::Error for InvalidVersionNumber {}
 #[derive(Debug, Copy, Clone, Default, Eq, PartialEq)]
 pub struct VersionNumber(u32, u32, u32);
 
-impl TryFrom<&str> for VersionNumber {
-    type Error = InvalidVersionNumber;
+impl FromStr for VersionNumber {
+    type Err = InvalidVersionNumber;
 
     /// Performs the conversion.
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         let first = usize::from(value.starts_with('v'));
         let Ok(numbers) = value[first..].split('.').map(str::parse).collect::<Result<Vec<u32>, _>>() else {
             return Err(InvalidVersionNumber(value.to_string()));
